@@ -1,0 +1,48 @@
+<div class="cart-page">
+  <header class="cart-header">
+    <h1>Shopping Cart</h1>
+    @if (!cartState.isEmpty()) {
+      <button type="button" class="clear-btn" (click)="onClearCart()">
+        Clear Cart
+      </button>
+    }
+  </header>
+
+  @if (cartState.loading()) {
+    <div class="loading">
+      <p>Loading cart...</p>
+    </div>
+  } @else if (cartState.error()) {
+    <div class="error">
+      <p>{{ cartState.error() }}</p>
+      <button type="button" (click)="cartState.loadCart()">Retry</button>
+    </div>
+  } @else if (cartState.isEmpty()) {
+    <div class="empty-cart">
+      <span class="empty-icon">🛒</span>
+      <h2>Your cart is empty</h2>
+      <p>Looks like you haven't added any items yet.</p>
+      <a routerLink="/" class="continue-btn">Continue Shopping</a>
+    </div>
+  } @else {
+    <div class="cart-content">
+      <section class="cart-items">
+        @for (item of cartState.items(); track item.productId) {
+          <app-cart-item
+            [item]="item"
+            [disabled]="cartState.loading()"
+            (quantityChange)="onQuantityChange($event)"
+            (remove)="onRemoveItem($event)"
+          />
+        }
+      </section>
+
+      <app-cart-summary
+        [subtotal]="cartState.subtotal()"
+        [tax]="cartState.tax()"
+        [total]="cartState.total()"
+        [itemCount]="cartState.itemCount()"
+      />
+    </div>
+  }
+</div>

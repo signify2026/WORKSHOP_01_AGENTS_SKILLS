@@ -1,0 +1,42 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "lumina-shop", "lumina-shop", "{9940E5CB-E79A-1428-59C4-D7F0278527F0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "lumina-automation", "lumina-automation", "{FE703772-2A2B-2BCF-8679-9F977189CA91}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LuminaAutomation", "lumina-shop\lumina-automation\LuminaAutomation\LuminaAutomation.csproj", "{2A302614-10CC-AEFF-FEA1-0DD48F1BD2DE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "lumina-backend", "lumina-backend", "{D461F109-4283-EC02-1F40-4D894943D94E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LuminaBackend", "lumina-shop\lumina-backend\LuminaBackend\LuminaBackend.csproj", "{75EFDE6C-8CC9-AF31-6CE0-0F58FFBB3D9B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2A302614-10CC-AEFF-FEA1-0DD48F1BD2DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2A302614-10CC-AEFF-FEA1-0DD48F1BD2DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2A302614-10CC-AEFF-FEA1-0DD48F1BD2DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2A302614-10CC-AEFF-FEA1-0DD48F1BD2DE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{75EFDE6C-8CC9-AF31-6CE0-0F58FFBB3D9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{75EFDE6C-8CC9-AF31-6CE0-0F58FFBB3D9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{75EFDE6C-8CC9-AF31-6CE0-0F58FFBB3D9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{75EFDE6C-8CC9-AF31-6CE0-0F58FFBB3D9B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FE703772-2A2B-2BCF-8679-9F977189CA91} = {9940E5CB-E79A-1428-59C4-D7F0278527F0}
+		{2A302614-10CC-AEFF-FEA1-0DD48F1BD2DE} = {FE703772-2A2B-2BCF-8679-9F977189CA91}
+		{D461F109-4283-EC02-1F40-4D894943D94E} = {9940E5CB-E79A-1428-59C4-D7F0278527F0}
+		{75EFDE6C-8CC9-AF31-6CE0-0F58FFBB3D9B} = {D461F109-4283-EC02-1F40-4D894943D94E}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5A772C5E-C8AE-4369-8EA1-B8E60F60E19F}
+	EndGlobalSection
+EndGlobal

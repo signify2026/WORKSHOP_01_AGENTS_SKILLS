@@ -1,0 +1,16 @@
+Id,Name,Description,CategoryId,Price,Brightness,Wattage,ColorTemperature,ImageUrl,Stock,IsActive
+1,Smart LED Bulb Pro,WiFi-enabled smart bulb with 16 million colors,1,29.99,800,9,2700-6500,https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=400&h=400&fit=crop,150,true
+2,Ambient Floor Lamp,Modern floor lamp with adjustable brightness,2,149.99,1200,15,3000,https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&h=400&fit=crop,45,true
+3,Under Cabinet Light Strip,5m LED strip for kitchen cabinets,3,49.99,600,12,4000,https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop,200,true
+4,Outdoor Motion Sensor Light,Weather-resistant with motion detection,4,79.99,1500,20,5000,https://images.unsplash.com/photo-1558002038-1055907df827?w=400&h=400&fit=crop,80,true
+5,Dimmable Desk Lamp,USB-powered with touch controls,2,39.99,500,7,4500,https://images.unsplash.com/photo-1534073828943-f801091bb18c?w=400&h=400&fit=crop,120,true
+6,Smart Ceiling Panel,Voice-controlled 60x60 panel light,5,199.99,4000,40,3000-6000,https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=400&h=400&fit=crop,30,true
+7,RGB Gaming Light Bar,Sync with games and music,3,59.99,400,8,RGB,https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400&h=400&fit=crop,95,true
+8,Vintage Edison Bulb,Decorative filament bulb,1,14.99,300,4,2200,https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=400&h=400&fit=crop,250,true
+9,Solar Garden Lights Set,Pack of 8 solar-powered path lights,4,44.99,100,2,3000,https://images.unsplash.com/photo-1558171813-4c088753af8f?w=400&h=400&fit=crop,65,true
+10,Smart Chandelier,App-controlled crystal chandelier,5,399.99,3000,35,2700-5000,https://images.unsplash.com/photo-1540932239986-30128078f3c5?w=400&h=400&fit=crop,15,true
+11,Bathroom Vanity Light,IP44 rated mirror light,5,89.99,1000,12,4000,https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=400&h=400&fit=crop,55,true
+12,Portable Camping Lantern,Rechargeable with power bank,4,34.99,350,5,5500,https://images.unsplash.com/photo-1510312305653-8ed496efae75?w=400&h=400&fit=crop,180,true
+13,Smart Light Switch,No neutral wire required,6,44.99,0,0,0,https://images.unsplash.com/photo-1558618047-f4b511aae69a?w=400&h=400&fit=crop,200,true
+14,Motion Sensor Night Light,Plug-in with auto on/off,6,12.99,50,1,3000,https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=400&h=400&fit=crop,300,true
+15,Color Changing Pool Light,Underwater RGB light,4,129.99,800,15,RGB,https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400&h=400&fit=crop,25,true

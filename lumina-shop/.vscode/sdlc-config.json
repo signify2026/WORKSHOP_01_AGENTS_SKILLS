@@ -1,0 +1,11 @@
+{
+  "ORG_NAME": "LuminaShop",
+  "TICKET_PREFIX": "LUMINA",
+  "TECH_STACK": "dotnet-angular",
+  "CI_CD": "github-actions",
+  "BACKEND_PATH": "lumina-backend/LuminaBackend",
+  "FRONTEND_PATH": "lumina-ui",
+  "AUTOMATION_PATH": "lumina-automation/LuminaAutomation",
+  "TAX_RATE": 0.0825,
+  "DEFAULT_PAGE_SIZE": 20
+}

@@ -1,0 +1,29 @@
+<div class="quantity-selector" [class.disabled]="disabled()">
+  <button 
+    type="button"
+    class="qty-btn decrement"
+    [disabled]="disabled() || quantity() <= min()"
+    (click)="decrement()"
+    aria-label="Decrease quantity">
+    −
+  </button>
+  
+  <input
+    type="number"
+    class="qty-input"
+    [value]="quantity()"
+    [min]="min()"
+    [max]="max()"
+    [disabled]="disabled()"
+    (change)="onInputChange($event)"
+    aria-label="Quantity">
+  
+  <button
+    type="button"
+    class="qty-btn increment"
+    [disabled]="disabled() || quantity() >= max()"
+    (click)="increment()"
+    aria-label="Increase quantity">
+    +
+  </button>
+</div>

@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Copilot — 90-Minute Workshop</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #f5f7fa;
+      --bg-card:     #ffffff;
+      --bg-code:     #f0f2f5;
+      --bg-tinted:   #eef2f8;
+      --border:      #d8dde6;
+      --border-soft: #e8ecf2;
+
+      --text:        #1e2432;
+      --text-muted:  #5a6478;
+      --text-dim:    #8a95a8;
+
+      --blue:        #2155a0;
+      --blue-light:  #3a6ec8;
+      --blue-bg:     #eaf0fb;
+      --blue-border: #b8ccee;
+
+      --green:       #1a6e38;
+      --green-bg:    #edf7f1;
+      --green-border:#b0d9c0;
+
+      --amber:       #8a5c00;
+      --amber-bg:    #fdf5e4;
+      --amber-border:#e8d09a;
+
+      --red:         #b52a2a;
+      --red-bg:      #fdf0f0;
+      --red-border:  #e8b0b0;
+
+      --purple:      #5a3ea0;
+      --purple-bg:   #f4f0fb;
+    }
+
+    html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; }
+
+    #deck { position: relative; width: 100vw; height: 100vh; }
+
+    .slide {
+      position: absolute; inset: 0;
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      padding: 52px 80px;
+      background: var(--bg);
+      color: var(--text);
+      opacity: 0; transition: opacity 0.2s ease;
+    }
+    .slide.active  { display: flex; }
+    .slide.visible { opacity: 1; }
+
+    .slide-title    { background: #ffffff; }
+    .slide-lab      { border-top: 3px solid var(--green); }
+    .slide-security { border-top: 3px solid var(--red); }
+    .slide-best     { border-top: 3px solid var(--blue); }
+    .slide-context  { border-top: 3px solid var(--purple); }
+    .slide.overflow { justify-content: flex-start; padding-top: 44px; overflow-y: auto; }
+
+    .slide-content { width: 100%; max-width: 1080px; }
+
+    h1 { font-size: 2.4rem; font-weight: 700; line-height: 1.2; color: var(--text); }
+    h2 { font-size: 1.75rem; font-weight: 700; color: var(--blue); margin-bottom: 24px; }
+    h3 { font-size: 1.05rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    p  { font-size: 0.95rem; color: var(--text-muted); line-height: 1.65; }
+    li { font-size: 0.92rem; color: var(--text-muted); line-height: 1.8; }
+
+    .slide h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px; height: 1em;
+      background: var(--blue);
+      border-radius: 2px;
+      margin-right: 12px;
+      vertical-align: middle;
+    }
+
+    .phase-tag {
+      display: inline-block;
+      background: var(--blue-bg);
+      color: var(--blue-light);
+      border: 1px solid var(--blue-border);
+      border-radius: 4px;
+      padding: 3px 10px;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .phase-tag.green  { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .phase-tag.amber  { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .phase-tag.red    { background: var(--red-bg);   color: var(--red);   border-color: var(--red-border);   }
+    .phase-tag.purple { background: var(--purple-bg); color: var(--purple); border-color: #c8b8ee; }
+
+    .cols { display: grid; gap: 20px; width: 100%; }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card.blue   { border-color: var(--blue-border);  background: var(--blue-bg); }
+    .card.green  { border-color: var(--green-border); background: var(--green-bg); }
+    .card.amber  { border-color: var(--amber-border); background: var(--amber-bg); }
+    .card.red    { border-color: var(--red-border);   background: var(--red-bg); }
+    .card.purple { border-color: #c8b8ee;             background: var(--purple-bg); }
+    .card h3 { margin-bottom: 10px; }
+    .card h3.blue   { color: var(--blue-light); }
+    .card h3.green  { color: var(--green); }
+    .card h3.amber  { color: var(--amber); }
+    .card h3.red    { color: var(--red); }
+    .card h3.purple { color: var(--purple); }
+
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.78rem; line-height: 1.65;
+      overflow-x: auto; width: 100%; margin: 10px 0;
+      color: var(--text);
+    }
+    code.inline {
+      background: var(--bg-tinted);
+      border: 1px solid var(--border);
+      border-radius: 4px; padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em; color: #2a5c9a;
+    }
+
+    .k  { color: #8250df; }
+    .s  { color: #0a3069; }
+    .c  { color: #99a0aa; font-style: italic; }
+    .n  { color: #1a5276; }
+    .m  { color: #2155a0; }
+    .t  { color: #1a7f37; }
+
+    ul.check { list-style: none; padding: 0; }
+    ul.check li { padding: 5px 0; border-bottom: 1px solid var(--border-soft); display: flex; gap: 10px; align-items: flex-start; }
+    ul.check li:last-child { border-bottom: none; }
+    ul.check li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    ul.arrow { list-style: none; padding: 0; }
+    ul.arrow li { padding: 5px 0; display: flex; gap: 10px; align-items: flex-start; }
+    ul.arrow li::before { content: '→'; color: var(--blue); flex-shrink: 0; }
+    ul.bullet { padding-left: 18px; }
+
+    .callout {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: var(--blue-bg);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px; margin: 12px 0;
+    }
+    .callout p { font-size: 0.9rem; }
+    .callout.green  { background: var(--green-bg);  border-color: var(--green); }
+    .callout.amber  { background: var(--amber-bg);  border-color: var(--amber); }
+    .callout.red    { background: var(--red-bg);    border-color: var(--red); }
+
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 0.74rem; font-weight: 600; }
+    .badge.green  { background: var(--green-bg);  color: var(--green);  border: 1px solid var(--green-border); }
+    .badge.amber  { background: var(--amber-bg);  color: var(--amber);  border: 1px solid var(--amber-border); }
+    .badge.red    { background: var(--red-bg);    color: var(--red);    border: 1px solid var(--red-border); }
+    .badge.blue   { background: var(--blue-bg);   color: var(--blue);   border: 1px solid var(--blue-border); }
+    .badge.purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #c8b8ee; }
+
+    .tag { display: inline-block; background: var(--bg-tinted); color: var(--blue); border: 1px solid var(--blue-border); border-radius: 4px; padding: 3px 9px; font-size: 0.76rem; font-weight: 600; margin: 3px 4px 3px 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th { background: var(--bg-tinted); color: var(--text); font-weight: 600; padding: 9px 14px; text-align: left; border-bottom: 2px solid var(--border); }
+    td { padding: 9px 14px; border-bottom: 1px solid var(--border-soft); color: var(--text-muted); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-tinted); }
+
+    .flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 14px 0; }
+    .flow-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 7px; padding: 9px 16px;
+      font-size: 0.88rem; font-weight: 500; color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      text-align: center;
+    }
+    .flow-box.blue   { background: var(--blue-bg);   border-color: var(--blue-border);  color: var(--blue); }
+    .flow-box.green  { background: var(--green-bg);  border-color: var(--green-border); color: var(--green); }
+    .flow-box.amber  { background: var(--amber-bg);  border-color: var(--amber-border); color: var(--amber); }
+    .flow-box.purple { background: var(--purple-bg); border-color: #c8b8ee; color: var(--purple); }
+    .flow-arrow { color: var(--text-dim); font-size: 1.1rem; flex-shrink: 0; }
+
+    .pillar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+    .pillar-num { font-size: 1.7rem; font-weight: 800; color: var(--blue); min-width: 38px; line-height: 1; }
+    .pillar-body h3 { font-size: 1rem; margin-bottom: 6px; }
+    .pillar-body p  { font-size: 0.88rem; line-height: 1.55; }
+
+    .checkpoint { background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 8px; padding: 12px 18px; margin-top: 18px; display: flex; gap: 12px; align-items: center; }
+    .checkpoint strong { color: var(--green); font-size: 0.9rem; }
+    .checkpoint p { color: var(--text-muted); font-size: 0.88rem; margin: 0; }
+
+    .title-brand { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+    .brand-chip { padding: 5px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; border: 1px solid; letter-spacing: 0.03em; }
+    .brand-chip.gh  { border-color: var(--border); color: var(--text-muted); background: var(--bg-tinted); }
+    .brand-chip.ms  { border-color: #b0d4f0; color: #1a5c9a; background: #eef6fc; }
+    .brand-chip.ai  { border-color: #c8b8ee; color: var(--purple); background: var(--purple-bg); }
+    .title-main { font-size: 2.8rem; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 10px; }
+    .title-sub  { font-size: 1.25rem; color: var(--text-muted); margin-bottom: 24px; }
+    .title-meta { font-size: 0.84rem; color: var(--text-dim); display: flex; gap: 28px; margin-bottom: 28px; }
+    .title-rule { width: 64px; height: 4px; background: var(--blue); border-radius: 2px; margin-bottom: 28px; }
+
+    #progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--blue); transition: width 0.3s ease; z-index: 100; }
+    #counter { position: fixed; bottom: 10px; right: 18px; font-size: 0.72rem; color: var(--text-dim); z-index: 100; }
+    .nav-btn { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9); border: 1px solid var(--border); color: var(--text-muted); width: 40px; height: 60px; border-radius: 8px; cursor: pointer; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; z-index: 100; transition: all 0.15s; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .nav-btn:hover { background: var(--bg-card); color: var(--blue); border-color: var(--blue-border); }
+    #btn-prev { left: 10px; }
+    #btn-next { right: 10px; }
+    #hint { position: fixed; top: 10px; right: 14px; font-size: 0.68rem; color: var(--text-dim); z-index: 100; }
+
+    #notes { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: 680px; max-width: 92vw; background: rgba(255,255,255,0.97); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; z-index: 200; max-height: 34vh; overflow-y: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    #notes.visible { display: block; }
+    #notes h4 { color: var(--blue); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    #notes p, #notes li { font-size: 0.84rem; color: var(--text-muted); line-height: 1.6; }
+
+    .timeline-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); }
+    .timeline-time { min-width: 80px; font-weight: 600; color: var(--blue); font-size: 0.85rem; }
+    .timeline-topic { flex: 1; font-size: 0.9rem; color: var(--text); }
+    .timeline-type { font-size: 0.75rem; }
+
+    /* Exercise slides */
+    .slide-exercise { border-top: 3px solid #e67e22; background: linear-gradient(180deg, #fef9f3 0%, var(--bg) 100%); }
+    .exercise-box { background: #fff8f0; border: 2px dashed #e67e22; border-radius: 12px; padding: 24px; margin: 16px 0; }
+    .exercise-box h3 { color: #d35400; margin-bottom: 12px; }
+    .timer-display { font-size: 2.5rem; font-weight: 700; color: #e67e22; font-family: 'JetBrains Mono', monospace; }
+    
+    /* Break slide */
+    .slide-break { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .slide-break .slide-content { color: white; text-align: center; }
+    .slide-break h2 { color: white; }
+    .slide-break h2::before { background: white; }
+    .break-timer { font-size: 4rem; font-weight: 800; color: white; margin: 24px 0; font-family: 'JetBrains Mono', monospace; }
+    
+    /* Section menu */
+    #section-menu { position: fixed; top: 50%; left: 0; transform: translateY(-50%); z-index: 150; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: rgba(255,255,255,0.95); border-radius: 0 8px 8px 0; box-shadow: 0 2px 12px rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.2s; }
+    #section-menu:hover, #section-menu.visible { opacity: 1; }
+    #section-menu::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 20px; margin-left: -20px; }
+    .section-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); cursor: pointer; transition: all 0.15s; position: relative; }
+    .section-dot:hover { background: var(--blue); transform: scale(1.3); }
+    .section-dot.active { background: var(--blue); }
+    .section-dot[data-tooltip]:hover::after { content: attr(data-tooltip); position: absolute; left: 18px; top: 50%; transform: translateY(-50%); background: var(--text); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.72rem; white-space: nowrap; }
+    
+    /* Timer */
+    #timer { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,0.95); border: 1px solid var(--border); border-radius: 20px; padding: 4px 16px; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); z-index: 100; cursor: pointer; transition: all 0.3s; }
+    #timer:hover { background: var(--bg-tinted); }
+    #timer.running { color: var(--green); border-color: var(--green-border); }
+    #timer.warning { color: var(--amber); border-color: var(--amber-border); background: var(--amber-bg); }
+    #timer.critical { color: var(--red); border-color: var(--red-border); background: var(--red-bg); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    
+    /* Shortcuts modal */
+    #shortcuts-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; }
+    #shortcuts-modal.visible { display: flex; }
+    #shortcuts-modal .modal-content { background: white; border-radius: 12px; padding: 28px 36px; max-width: 500px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+    #shortcuts-modal h3 { margin-bottom: 16px; color: var(--blue); }
+    .shortcut-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-soft); }
+    .shortcut-key { background: var(--bg-tinted); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; font-family: monospace; font-size: 0.85rem; }
+    
+    /* QR Code placeholder */
+    .qr-placeholder { width: 140px; height: 140px; background: var(--bg-tinted); border: 2px dashed var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text-dim); font-size: 0.8rem; text-align: center; }
+    
+    /* Footer */
+    #footer { position: fixed; bottom: 0; left: 0; right: 0; height: 28px; background: rgba(255,255,255,0.9); border-top: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.7rem; color: var(--text-dim); z-index: 90; }
+    #footer .section-name { color: var(--blue); font-weight: 600; }
+    
+    /* Branding */
+    #logo-placeholder { position: fixed; top: 12px; left: 18px; z-index: 100; opacity: 0.7; }
+    #logo-placeholder img { height: 28px; }
+    
+    /* Dark mode */
+    html.dark-mode {
+      --bg: #1a1d24;
+      --bg-card: #252830;
+      --bg-code: #2a2e38;
+      --bg-tinted: #2e323c;
+      --border: #3a3f4a;
+      --border-soft: #32363f;
+      --text: #e8eaed;
+      --text-muted: #9aa0ac;
+      --text-dim: #6a7080;
+      --blue-bg: #1a2a40;
+      --green-bg: #1a2e22;
+      --amber-bg: #2e2818;
+      --red-bg: #2e1a1a;
+      --purple-bg: #251a35;
+    }
+    html.dark-mode .slide-title { background: var(--bg); }
+    html.dark-mode .nav-btn { background: rgba(40,44,52,0.9); border-color: var(--border); color: var(--text-muted); }
+    html.dark-mode #notes { background: rgba(40,44,52,0.97); }
+    html.dark-mode #section-menu { background: rgba(40,44,52,0.95); }
+    html.dark-mode #shortcuts-modal .modal-content { background: var(--bg-card); }
+    
+    /* Print styles */
+    @media print {
+      .slide { display: block !important; position: relative !important; page-break-after: always; height: auto; min-height: 100vh; opacity: 1 !important; }
+      .nav-btn, #progress-bar, #counter, #hint, #notes, #section-menu, #timer, #footer, #shortcuts-modal { display: none !important; }
+      .slide-content { max-width: 100%; }
+    }
+
+    @media (max-width: 900px) {
+      .slide { padding: 28px 24px; }
+      h1 { font-size: 1.8rem; } h2 { font-size: 1.4rem; }
+      .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; }
+      .title-main { font-size: 2rem; }
+      #section-menu { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Branding placeholder -->
+<div id="logo-placeholder">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30'%3E%3Ctext x='0' y='22' font-family='system-ui' font-size='14' font-weight='700' fill='%232155a0'%3EYOUR LOGO%3C/text%3E%3C/svg%3E" alt="Logo">
+</div>
+
+<!-- Section navigation -->
+<div id="section-menu">
+  <div class="section-dot" data-slide="0" data-tooltip="Title"></div>
+  <div class="section-dot" data-slide="4" data-tooltip="Fundamentals"></div>
+  <div class="section-dot" data-slide="9" data-tooltip="Project Config"></div>
+  <div class="section-dot" data-slide="12" data-tooltip="Agentic Workflows"></div>
+  <div class="section-dot" data-slide="16" data-tooltip="Context Management"></div>
+  <div class="section-dot" data-slide="20" data-tooltip="E-Commerce Demo"></div>
+  <div class="section-dot" data-slide="28" data-tooltip="Best Practices"></div>
+  <div class="section-dot" data-slide="29" data-tooltip="Wrap-up"></div>
+</div>
+
+<!-- Timer -->
+<div id="timer">00:00</div>
+
+<!-- Shortcuts modal -->
+<div id="shortcuts-modal">
+  <div class="modal-content">
+    <h3>⌨️ Keyboard Shortcuts</h3>
+    <div class="shortcut-row"><span>Navigate slides</span><span class="shortcut-key">← →</span></div>
+    <div class="shortcut-row"><span>Toggle speaker notes</span><span class="shortcut-key">N</span></div>
+    <div class="shortcut-row"><span>Toggle dark mode</span><span class="shortcut-key">D</span></div>
+    <div class="shortcut-row"><span>Go to slide</span><span class="shortcut-key">G</span></div>
+    <div class="shortcut-row"><span>Start/pause timer</span><span class="shortcut-key">T</span></div>
+    <div class="shortcut-row"><span>Reset timer</span><span class="shortcut-key">R</span></div>
+    <div class="shortcut-row"><span>Fullscreen</span><span class="shortcut-key">F</span></div>
+    <div class="shortcut-row"><span>Show shortcuts</span><span class="shortcut-key">?</span></div>
+    <p style="margin-top:16px; font-size:0.8rem; color:var(--text-dim); text-align:center;">Press Escape or ? to close</p>
+  </div>
+</div>
+
+<div id="deck">
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 1 — TITLE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-title active"
+     data-notes="Welcome to the GitHub Copilot Masterclass! This session is designed for developers who want to level up from basic AI assistance to true AI-powered development. We'll cover the latest agentic capabilities, advanced prompting techniques, and show you how to build real features end-to-end with AI agents.">
+  <div class="slide-content">
+    <div class="title-brand">
+      <span class="brand-chip gh">GitHub Copilot</span>
+      <span class="brand-chip ms">VS Code</span>
+      <span class="brand-chip ai">Agentic AI</span>
+    </div>
+    <div class="title-main">GitHub Copilot Masterclass</div>
+    <div class="title-sub">From Prompts to Production: Master Agentic Development</div>
+    <div class="title-rule"></div>
+    <div class="title-meta">
+      <span>⏱ 90 minutes</span>
+      <span>📅 May 2026</span>
+      <span>🎯 Intermediate to Advanced</span>
+    </div>
+    <div>
+      <span class="tag">Advanced Prompting</span>
+      <span class="tag">Agentic Workflows</span>
+      <span class="tag">Context Mastery</span>
+      <span class="tag">Real-World E-Commerce</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 2 — WHAT YOU'LL BUILD TODAY
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="Let's start with what makes this workshop different. You're not here to learn basic autocomplete — you're here to master AI-powered development workflows that can 10x your productivity on real projects.">
+  <div class="slide-content">
+    <div class="phase-tag purple">The Journey</div>
+    <h2>What You'll Build Today</h2>
+    <p style="margin-bottom:18px;">This isn't about autocomplete — it's about <strong>AI as your development partner</strong>.</p>
+    
+    <div class="cols cols-3" style="margin-bottom:18px;">
+      <div class="card green">
+        <h3 class="green">🎯 From This...</h3>
+        <ul class="arrow" style="font-size:0.85rem; margin-top:10px;">
+          <li>Basic code suggestions</li>
+          <li>Single-file edits</li>
+          <li>Manual testing</li>
+          <li>Copy-paste workflows</li>
+        </ul>
+      </div>
+      <div class="card purple" style="text-align:center;">
+        <h3 class="purple" style="font-size:1.8rem; margin-top:20px;">→</h3>
+        <p style="font-size:0.9rem; margin-top:10px;"><strong>90 minutes</strong></p>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">🚀 To This!</h3>
+        <ul class="check" style="font-size:0.85rem; margin-top:10px;">
+          <li>Multi-file orchestration</li>
+          <li>Agentic workflows</li>
+          <li>Auto-generated tests</li>
+          <li>Story-to-deployment</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="background: linear-gradient(135deg, var(--purple-bg), var(--blue-bg));">
+      <p>💡 <strong>Live Demo:</strong> We'll build features for <strong>LuminaShop</strong> — a real e-commerce app with Angular, .NET, and automated testing. You'll see the full workflow from Jira story to deployed feature.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 3 — AGENDA / TIMELINE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="Here's our workshop journey. We cover effective prompting, project configuration, agentic workflows in depth, advanced context management, and then dive deep into the E-Commerce Lighting App with Jira/Bitbucket integration — demonstrating the full PDLC powered by AI.">
+  <div class="slide-content">
+    <div class="phase-tag">Overview</div>
+    <h2>Workshop Timeline</h2>
+    <table>
+      <thead><tr><th>Time</th><th>Phase</th><th>Topic</th><th>Type</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge blue">0–5 min</span></td><td><strong>1</strong></td><td>Introduction &amp; Learning Objectives</td><td><span class="badge green">Lecture</span></td></tr>
+        <tr><td><span class="badge blue">5–15 min</span></td><td><strong>2</strong></td><td>Writing Effective Prompts &amp; Best Practices</td><td><span class="badge green">Lecture + Demo</span></td></tr>
+        <tr><td><span class="badge blue">15–22 min</span></td><td><strong>3</strong></td><td>Project Configuration — Instructions, Agents, Skills &amp; Hooks</td><td><span class="badge amber">Demo</span></td></tr>
+        <tr style="background:var(--purple-bg);"><td><span class="badge purple">22–38 min</span></td><td><strong>4</strong></td><td><strong>Agentic Workflows Deep Dive</strong> — Types, Planning, Orchestration</td><td><span class="badge purple">Demo + Hands-on</span></td></tr>
+        <tr style="background:var(--blue-bg);"><td><span class="badge blue">38–52 min</span></td><td><strong>5</strong></td><td><strong>Context Management Mastery</strong> — TOON, Compression, Strategy</td><td><span class="badge blue">Hands-on</span></td></tr>
+        <tr style="background:var(--green-bg);"><td><span class="badge green">52–78 min</span></td><td><strong>6</strong></td><td><strong>E-Commerce Agentic Workflow</strong> — Full PDLC with Jira/Bitbucket</td><td><span class="badge green">Live Demo</span></td></tr>
+        <tr><td><span class="badge blue">78–90 min</span></td><td><strong>7</strong></td><td>Best Practices Recap &amp; Q&amp;A</td><td><span class="badge green">Discussion</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top: 18px;">
+      <p>📋 <strong>Materials:</strong> All slides, code samples, and configuration files are available in the workshop repository. Clone it to follow along with the demos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 4 — LEARNING OBJECTIVES
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="These are the concrete skills you'll walk away with. Each objective maps to a specific section of the workshop. By the end, you should be able to write prompts that get better results on the first try, configure your project for optimal AI assistance, orchestrate agents for complex multi-file changes, and manage context effectively in large codebases.">
+  <div class="slide-content">
+    <div class="phase-tag green">Phase 1</div>
+    <h2>Learning Objectives</h2>
+    <div class="cols cols-2">
+      <div class="card green">
+        <h3 class="green">By the end of this workshop, you will:</h3>
+        <ul class="check" style="font-size:0.9rem; margin-top:10px;">
+          <li>Write specific, actionable prompts that get better results on first try</li>
+          <li>Configure your project with custom instructions, agents, skills, and hooks</li>
+          <li>Choose the right tool for each task (inline, chat, agent, plan)</li>
+          <li><strong>Master agentic workflows</strong> for complex multi-file changes</li>
+          <li><strong>Orchestrate multiple agents</strong> for end-to-end feature development</li>
+          <li><strong>Manage context strategically</strong> in large codebases</li>
+          <li>Apply token optimization techniques (TOON, compression, chunking)</li>
+          <li><strong>Automate full PDLC</strong> from story to deployment with AI agents</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Prerequisites</h3>
+        <ul class="arrow" style="font-size:0.9rem; margin-top:10px;">
+          <li>VS Code with GitHub Copilot extension installed</li>
+          <li>Basic familiarity with Copilot Chat</li>
+          <li>A code project to experiment with</li>
+          <li>Understanding of your team's coding standards</li>
+        </ul>
+        <div class="callout amber" style="margin-top:14px;">
+          <p>💡 <strong>Tip:</strong> Open VS Code now and clone the workshop repo. We'll use it throughout the session.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 6 — PICK THE RIGHT TOOL
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-best"
+     data-notes="Before we dive into prompting, let's understand the different interaction modes. This is from the official VS Code best practices. The key insight is that different tasks need different tools. Inline suggestions for flow, chat for exploration, agents for complex multi-file changes. Choosing wrong means fighting the tool instead of using it.">
+  <div class="slide-content">
+    <div class="phase-tag">Phase 2 — Best Practices</div>
+    <h2>Pick the Right Tool for the Task</h2>
+    <p style="margin-bottom:18px;">AI in VS Code offers several interaction modes. Choosing the right one saves time and produces better results.</p>
+    <table>
+      <thead><tr><th>Mode</th><th>Best For</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Inline Suggestions</strong></td>
+          <td>Staying in flow while coding</td>
+          <td>Completions, variable names, boilerplate</td>
+        </tr>
+        <tr>
+          <td><strong>Ask (Chat)</strong></td>
+          <td>Questions, brainstorming, exploring</td>
+          <td>"How does auth work in this project?"</td>
+        </tr>
+        <tr>
+          <td><strong>Inline Chat</strong></td>
+          <td>Targeted, in-place edits</td>
+          <td>Refactoring a function, adding error handling</td>
+        </tr>
+        <tr>
+          <td><strong>Agents</strong></td>
+          <td>Multi-file changes with planning</td>
+          <td>Implementing a feature end-to-end</td>
+        </tr>
+        <tr>
+          <td><strong>Plan</strong></td>
+          <td>Structured planning before implementation</td>
+          <td>Architecture design, migration strategy</td>
+        </tr>
+        <tr>
+          <td><strong>Smart Actions</strong></td>
+          <td>Built-in one-step tasks</td>
+          <td>Commit messages, fix errors, rename symbols</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout green" style="margin-top:14px;">
+      <p>✅ <strong>Rule of thumb:</strong> If it's a quick edit → inline. If you need to think → chat. If it spans files → agent.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 7 — WRITING EFFECTIVE PROMPTS
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-best"
+     data-notes="This is the foundation of everything. The quality of AI responses depends entirely on the clarity of your prompt. The pattern here is: be specific about inputs, outputs, and constraints. A vague prompt gets a vague answer. A specific prompt gets code you can use.">
+  <div class="slide-content">
+    <div class="phase-tag">Phase 2 — Effective Prompts</div>
+    <h2>Writing Effective Prompts</h2>
+    <div class="cols cols-2">
+      <div class="card red">
+        <h3 class="red">❌ Vague Prompt</h3>
+        <pre style="margin-top:10px;"><code>"Create a function"</code></pre>
+        <p style="font-size:0.85rem; margin-top:10px;">No direction. Copilot guesses language, inputs, outputs, and behavior. You'll need multiple follow-ups.</p>
+      </div>
+      <div class="card green">
+        <h3 class="green">✅ Specific Prompt</h3>
+        <pre style="margin-top:10px;"><code>"Create a TypeScript async function named 
+<span class="t">fetchUserById</span> that:
+- Takes a userId (string) parameter
+- Returns Promise&lt;User | null&gt;
+- Uses fetch API to call /api/users/{id}
+- Handles 404 by returning null
+- Throws for other errors"</code></pre>
+        <p style="font-size:0.85rem; margin-top:10px;">Clear contract. Copilot generates exactly what you need.</p>
+      </div>
+    </div>
+    <div class="cols cols-3" style="margin-top:16px;">
+      <div class="card">
+        <h3>🎯 Be Specific</h3>
+        <p style="font-size:0.85rem;">State language, frameworks, libraries. Describe expected behavior. Include example I/O.</p>
+      </div>
+      <div class="card">
+        <h3>🔨 Break It Down</h3>
+        <p style="font-size:0.85rem;">Instead of "build entire feature", ask for smaller steps. More reliable, easier to catch problems.</p>
+      </div>
+      <div class="card">
+        <h3>✓ Include Verification</h3>
+        <p style="font-size:0.85rem;">Provide test cases or acceptance criteria so AI can verify its own work.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 6 — PROMPT PATTERNS
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-best overflow"
+     data-notes="Here are proven prompt patterns from the VS Code documentation. The verification pattern is the most important — it's one of the highest-leverage things you can do. When you include expected output, the AI can check its own work before returning.">
+  <div class="slide-content">
+    <div class="phase-tag">Phase 2 — Prompt Patterns</div>
+    <h2>High-Impact Prompt Patterns</h2>
+    
+    <div class="pillar">
+      <div class="pillar-num">1</div>
+      <div class="pillar-body">
+        <h3>Include Expected Output for Verification</h3>
+        <p>This is the <strong>highest-leverage</strong> technique. Provide test cases so the AI verifies its work.</p>
+        <pre style="margin-top:10px;"><code><span class="c">// Prompt with verification</span>
+"Implement a rate limiter using token bucket algorithm.
+Write unit tests that verify:
+- 10 requests/second allowed
+- 11th request rejected  
+- Bucket refills after 1 second
+<span class="t">Run the tests after implementing.</span>"</code></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">2</div>
+      <div class="pillar-body">
+        <h3>Tell AI to Ask Clarifying Questions</h3>
+        <p>If a task is ambiguous, instruct the AI to ask before proceeding. Better than guessing.</p>
+        <pre style="margin-top:10px;"><code>"Before implementing, ask me any clarifying questions
+about the expected behavior or edge cases."</code></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">3</div>
+      <div class="pillar-body">
+        <h3>Parallel Independent Tasks</h3>
+        <p>Multiple unrelated tasks? Ask AI to run them in parallel to save time.</p>
+        <pre style="margin-top:10px;"><code>"Perform isolated research about React Query and
+Zustand in parallel and summarize the findings."</code></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">4</div>
+      <div class="pillar-body">
+        <h3>Course-Correct Early</h3>
+        <p>If the AI heads wrong direction, steer it with a follow-up instead of restarting.</p>
+        <pre style="margin-top:10px;"><code>"Stop. Don't use Redux — use Zustand instead.
+Continue from the state management step."</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 7 — EXERCISE: PROMPT CHALLENGE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-exercise"
+     data-notes="Time for a hands-on exercise. Take 3 minutes to improve a vague prompt. Work with your neighbor if you'd like. We'll share some examples after the timer.">
+  <div class="slide-content">
+    <div class="phase-tag amber">Hands-on Exercise</div>
+    <h2>Exercise: Improve This Prompt</h2>
+    <p style="margin-bottom:18px;">Take 3 minutes to transform this vague prompt into an effective one.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:18px;">
+      <div class="card red">
+        <h3 class="red">❌ Vague Prompt (Fix This)</h3>
+        <pre style="margin-top:10px; font-size:0.9rem;"><code>"Add validation to the form"</code></pre>
+        <p style="font-size:0.85rem; margin-top:12px; color:var(--text-muted);">What form? What fields? What validation rules? What error messages?</p>
+      </div>
+      <div class="exercise-box">
+        <h3>✍️ Your Improved Prompt</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Include:</p>
+        <ul class="bullet" style="font-size:0.85rem; margin-top:6px;">
+          <li>Specific file or component name</li>
+          <li>Which fields to validate</li>
+          <li>Validation rules (email format, min length, etc.)</li>
+          <li>How to display error messages</li>
+          <li>When validation should trigger</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="checkpoint">
+      <div class="timer-display">3:00</div>
+      <div style="flex:1;">
+        <strong>💡 Hint:</strong> Think about what you'd tell a new team member who's never seen this code.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ENHANCED: ADVANCED PROMPT PATTERNS
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-best overflow"
+     data-notes="These advanced patterns take your prompting to the next level. Chain-of-thought prompting makes AI reasoning visible. Role-based prompting gives AI domain expertise. Constraint-first prompting prevents common mistakes before they happen.">
+  <div class="slide-content">
+    <div class="phase-tag">Best Practices — Advanced Patterns</div>
+    <h2>Advanced Prompt Patterns</h2>
+    <p style="margin-bottom:16px;">Level up your prompting with these proven techniques from AI research.</p>
+    
+    <div class="pillar">
+      <div class="pillar-num">1</div>
+      <div class="pillar-body">
+        <h3>Chain-of-Thought Prompting</h3>
+        <p>Make AI reasoning visible. Ask it to think step-by-step before providing the solution.</p>
+        <pre style="margin-top:10px;"><code>"Before implementing the cart discount logic:
+1. <span class="t">List the business rules</span> for discounts
+2. <span class="t">Identify edge cases</span> (empty cart, negative prices, etc.)
+3. <span class="t">Propose the algorithm</span> with pseudocode
+4. <span class="t">Then implement</span> with proper error handling"</code></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">2</div>
+      <div class="pillar-body">
+        <h3>Role-Based Prompting</h3>
+        <p>Give AI a specific persona with domain expertise for more accurate responses.</p>
+        <pre style="margin-top:10px;"><code>"You are a <span class="t">senior .NET architect</span> reviewing this code.
+Focus on:
+- Performance implications
+- Memory management
+- Thread safety concerns
+- Alignment with Clean Architecture"</code></pre>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">3</div>
+      <div class="pillar-body">
+        <h3>Constraint-First Prompting</h3>
+        <p>State what NOT to do before what to do. Prevents common mistakes.</p>
+        <pre style="margin-top:10px;"><code>"Implement user authentication. <span class="t">Constraints:</span>
+- Do NOT store passwords in plain text
+- Do NOT use deprecated crypto APIs
+- Do NOT expose sensitive data in logs
+- Must use async/await throughout"</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 8 — PROJECT CONFIGURATION
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-best"
+     data-notes="Project configuration is how you teach Copilot about YOUR codebase. The copilot-instructions.md file is loaded on every chat interaction, so it should contain information the AI can't infer from code — conventions, architectural decisions, environment setup. Use /init in chat to generate a starter.">
+  <div class="slide-content">
+    <div class="phase-tag">Phase 3 — Configuration</div>
+    <h2>Optimize Your Project for AI</h2>
+    <p style="margin-bottom:18px;">Configure your project so Copilot follows your team's standards automatically.</p>
+    <table>
+      <thead><tr><th>Mechanism</th><th>Purpose</th><th>How to Create</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Custom Instructions</strong></td>
+          <td>Project-wide coding standards</td>
+          <td>Type <code class="inline">/init</code> to generate</td>
+        </tr>
+        <tr>
+          <td><strong>Custom Agents</strong></td>
+          <td>Specialized workflows (TDD, security)</td>
+          <td>Type <code class="inline">/create-agent &lt;description&gt;</code></td>
+        </tr>
+        <tr>
+          <td><strong>Skills</strong></td>
+          <td>Domain-specific capabilities</td>
+          <td>Type <code class="inline">/create-skill &lt;description&gt;</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="cols cols-2" style="margin-top:16px;">
+      <div class="callout green">
+        <p>✅ <strong>Keep instructions concise.</strong> They load on every interaction. Focus on what AI can't infer from code.</p>
+      </div>
+      <div class="callout amber">
+        <p>⚠️ <strong>Limit enabled tools.</strong> Fewer active tools = faster, more relevant responses.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 9 — CUSTOM INSTRUCTIONS EXAMPLE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-best"
+     data-notes="Here's what a good copilot-instructions.md looks like. Notice it's concise — only the things Copilot can't figure out by reading your code. Architecture decisions, conventions that differ from defaults, environment-specific setup. This file goes in your .github folder and is automatically loaded.">
+  <div class="slide-content">
+    <div class="phase-tag">Phase 3 — Instructions File</div>
+    <h2>Example: copilot-instructions.md</h2>
+    <div class="cols cols-2">
+      <div>
+        <pre><code><span class="c"># .github/copilot-instructions.md</span>
+
+<span class="k">## Technology Stack</span>
+- Backend: ASP.NET Core 9
+- Frontend: Angular 19 + TypeScript
+- Data: Excel/CSV files (no database server)
+
+<span class="k">## Coding Standards</span>
+- Use file-scoped namespaces
+- Prefer records for DTOs
+- Use async/await throughout
+- Use primary constructors
+
+<span class="k">## Architecture</span>
+- Follow Clean Architecture
+- Use CQRS with MediatR
+- File-based data access (CSV/Excel)
+
+<span class="k">## Testing</span>
+- xUnit for unit tests
+- FluentAssertions for assertions
+- Moq for mocking
+- Aim for 80% coverage</code></pre>
+      </div>
+      <div>
+        <div class="card green" style="margin-bottom:14px;">
+          <h3 class="green">What to Include</h3>
+          <ul class="check" style="font-size:0.88rem;">
+            <li>Non-default conventions</li>
+            <li>Architectural patterns</li>
+            <li>Naming standards</li>
+            <li>Testing requirements</li>
+            <li>Environment setup notes</li>
+          </ul>
+        </div>
+        <div class="card red">
+          <h3 class="red">What NOT to Include</h3>
+          <ul class="bullet" style="font-size:0.88rem;">
+            <li>Things obvious from code</li>
+            <li>Lengthy explanations</li>
+            <li>Copy of documentation</li>
+            <li>Secrets or credentials</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE — SKILLS & HOOKS
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-best"
+     data-notes="Skills bundle domain knowledge for repeated tasks and appear as slash commands with bundled assets. Hooks automate actions at key workflow points, integrating AI with your existing development lifecycle.">
+  <div class="slide-content">
+    <div class="phase-tag blue">Phase 3 &mdash; Skills &amp; Hooks</div>
+    <h2>Custom Skills &amp; Lifecycle Hooks</h2>
+    <div class="cols cols-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>&#127919; Custom Skills</h3>
+        <p style="font-size:0.85rem; margin-bottom:8px;">Reusable, shareable AI capabilities with bundled prompts and assets. Appear as slash commands.</p>
+        <pre style="font-size:0.72rem;"><code>.github/skills/
+&#9492;&#9472;&#9472; product-catalog/
+    &#9500;&#9472;&#9472; SKILL.md        &#8592; Main skill file
+    &#9500;&#9472;&#9472; schema.json     &#8592; Data schema
+    &#9492;&#9472;&#9472; templates/      &#8592; Output templates</code></pre>
+        <p style="font-size:0.8rem; margin-top:6px; color:var(--text-dim);">Usage: <code class="inline">/product-catalog</code> create LED bulb entry</p>
+      </div>
+      <div class="card">
+        <h3>&#9889; Lifecycle Hooks</h3>
+        <p style="font-size:0.85rem; margin-bottom:8px;">Automate actions at key workflow points &mdash; connect AI to your development lifecycle.</p>
+        <pre style="font-size:0.72rem;"><code>---
+trigger: pre-commit
+agent: code-reviewer
+---
+Before committing:
+1. All tests pass
+2. No TODOs in new code
+3. Docs updated for API changes</code></pre>
+        <p style="font-size:0.8rem; margin-top:6px; color:var(--text-dim);">Also: post-merge, pull_request, deployment triggers</p>
+      </div>
+    </div>
+    <div class="callout">
+      <p>&#128218; <strong>Community:</strong> <code class="inline">github.com/github/awesome-copilot</code> &mdash; 380+ skills, agents, and workflows ready to use.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE — AGENTIC WORKFLOWS INTRO
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="Now we get to the most powerful feature: agentic workflows. The awesome-copilot repo has hundreds of community-contributed agents, skills, and workflows. Agents are specialized AI assistants that can use tools, make multi-file changes, and work autonomously. This is where Copilot becomes a true pair programmer.">
+  <div class="slide-content">
+    <div class="phase-tag purple">Phase 4 — Agentic Workflows</div>
+    <h2>What Are Agentic Workflows?</h2>
+    <p style="margin-bottom:18px;">Agents are specialized Copilot modes that can <strong>plan, use tools, and make multi-file changes autonomously</strong>.</p>
+    
+    <div class="flow" style="justify-content:center; margin-bottom:20px;">
+      <div class="flow-box blue">User Prompt</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Agent Plans</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Uses Tools</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Reads/Writes Files</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">Delivers Result</div>
+    </div>
+
+    <div class="cols cols-3">
+      <div class="card blue">
+        <h3 class="blue">🤖 Agents</h3>
+        <p style="font-size:0.88rem;">Specialized personas with defined tools and behaviors. Code reviewer, migration assistant, test generator.</p>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">🎯 Skills</h3>
+        <p style="font-size:0.88rem;">Self-contained capabilities with bundled assets. Diagram generation, API documentation, code analysis.</p>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">⚡ Workflows</h3>
+        <p style="font-size:0.88rem;">AI-powered GitHub Actions automations. PR review, standup generation, release notes.</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:16px;">
+      <p>📚 <strong>Resource:</strong> <code class="inline">github.com/github/awesome-copilot</code> — 32K+ stars, 380+ contributors, hundreds of agents, skills, and workflows ready to use.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 10 — AGENT TYPES
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="There are different types of agents for different scenarios. Local agents run in your editor with full access. Background agents run isolated tasks. Cloud agents create PRs for team review. The key is matching the agent type to your workflow — interactive work needs local, well-defined tasks can go to background.">
+  <div class="slide-content">
+    <div class="phase-tag purple">Phase 4 — Agent Types</div>
+    <h2>Choose the Right Agent Type</h2>
+    <div class="cols cols-3">
+      <div class="card green">
+        <h3 class="green">🖥️ Local Agents</h3>
+        <p style="font-size:0.88rem; margin-bottom:10px;">Run in your editor with full workspace access.</p>
+        <ul class="check" style="font-size:0.85rem;">
+          <li>Interactive work</li>
+          <li>Quick iteration</li>
+          <li>Uses VS Code tools</li>
+          <li>Review changes live</li>
+        </ul>
+        <div style="font-size:0.8rem; color:var(--green); margin-top:10px; font-weight:600;">Best for: Exploration, debugging</div>
+      </div>
+      <div class="card amber">
+        <h3 class="amber">⏳ Background Agents</h3>
+        <p style="font-size:0.88rem; margin-bottom:10px;">Run locally but isolated from main context.</p>
+        <ul class="arrow" style="font-size:0.85rem;">
+          <li>Well-defined tasks</li>
+          <li>Don't need to watch</li>
+          <li>Can run parallel</li>
+          <li>Copilot CLI access</li>
+        </ul>
+        <div style="font-size:0.8rem; color:var(--amber); margin-top:10px; font-weight:600;">Best for: Tests, builds, analysis</div>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">☁️ Cloud Agents</h3>
+        <p style="font-size:0.88rem; margin-bottom:10px;">Run remotely, create PRs for review.</p>
+        <ul class="arrow" style="font-size:0.85rem;">
+          <li>Team collaboration</li>
+          <li>Assign GitHub issues</li>
+          <li>PR-based workflow</li>
+          <li>Code review built-in</li>
+        </ul>
+        <div style="font-size:0.8rem; color:var(--blue); margin-top:10px; font-weight:600;">Best for: Features, refactoring</div>
+      </div>
+    </div>
+    <div class="callout green" style="margin-top:16px;">
+      <p>💡 <strong>Pro tip:</strong> Start with local agent to explore and plan, then hand off to background or cloud for implementation. Conversation history carries over.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 11 — PLAN FIRST, THEN IMPLEMENT
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="This workflow comes directly from the VS Code best practices. For complex changes, separate planning from implementation. The Plan agent creates a structured plan you can review. Once approved, switch to agent mode for implementation. Use checkpoints to review progress and rewind if needed.">
+  <div class="slide-content">
+    <div class="phase-tag purple">Phase 4 — Planning Workflow</div>
+    <h2>Plan First, Then Implement</h2>
+    <p style="margin-bottom:18px;">For complex multi-file changes, <strong>separate planning from implementation</strong>. This prevents solving the wrong problem.</p>
+    
+    <div class="cols cols-4" style="margin-bottom:20px;">
+      <div class="card">
+        <h3 style="font-size:2rem; color:var(--blue); margin-bottom:6px;">1</h3>
+        <h3>Explore</h3>
+        <p style="font-size:0.85rem;">Use ask mode to read relevant code and understand how it works.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:2rem; color:var(--blue); margin-bottom:6px;">2</h3>
+        <h3>Plan</h3>
+        <p style="font-size:0.85rem;">Use Plan agent to create structured implementation plan. Review and refine.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:2rem; color:var(--blue); margin-bottom:6px;">3</h3>
+        <h3>Implement</h3>
+        <p style="font-size:0.85rem;">Switch to agent mode. Include tests so agent verifies its work.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:2rem; color:var(--blue); margin-bottom:6px;">4</h3>
+        <h3>Review</h3>
+        <p style="font-size:0.85rem;">Use checkpoints to review progress. Rewind if agent goes off track.</p>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <h3 class="blue">Example: Adding Authentication to an API</h3>
+      <div class="flow" style="justify-content:flex-start; margin-top:10px;">
+        <div class="flow-box">"Explore how routes are defined"</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">"Plan JWT auth implementation"</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">"Implement from plan, write tests"</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box green">"Review at each checkpoint"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ENHANCED: CHECKPOINTS & RECOVERY
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="Checkpoints are essential for agentic work. They let you review progress, catch mistakes early, and rewind when the agent goes off track. Think of them as git commits for your AI session. Set checkpoints after each major change, review diffs, and don't hesitate to rewind if something looks wrong.">
+  <div class="slide-content">
+    <div class="phase-tag purple">Agentic Workflows — Checkpoints</div>
+    <h2>Checkpoints &amp; Recovery</h2>
+    <p style="margin-bottom:18px;">Checkpoints let you <strong>review progress</strong> and <strong>rewind mistakes</strong>. Essential for complex agentic work.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>🔖 How Checkpoints Work</h3>
+        <ul class="check" style="font-size:0.88rem; margin-top:10px;">
+          <li>Auto-created after each file modification</li>
+          <li>Show diff of changes made</li>
+          <li>Can rewind to any previous state</li>
+          <li>Preserve conversation context</li>
+          <li>Undo button in the chat interface</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3 class="green">✅ Best Practices</h3>
+        <ul class="check" style="font-size:0.88rem; margin-top:10px;">
+          <li><strong>Review after each checkpoint</strong> — Catch issues early</li>
+          <li><strong>Smaller tasks = more checkpoints</strong> — Easier to rewind</li>
+          <li><strong>Ask for confirmation</strong> — "Show me the plan before making changes"</li>
+          <li><strong>Run tests at checkpoints</strong> — Verify nothing broke</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <h3 class="blue">💡 Recovery Strategy</h3>
+      <pre style="margin-top:10px; font-size:0.85rem;"><code><span class="c">// When agent goes wrong:</span>
+1. <span class="t">Stop immediately</span> — Don't let it continue making mistakes
+2. <span class="t">Review the checkpoint diff</span> — Understand what went wrong
+3. <span class="t">Rewind to last good state</span> — Click undo or "Revert to checkpoint"
+4. <span class="t">Refine your prompt</span> — Be more specific about what you want
+5. <span class="t">Resume with corrected direction</span> — "Instead of X, do Y..."</code></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 12 — CONTEXT MANAGEMENT INTRO
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-context"
+     data-notes="Context management is the most common pain point with AI assistants. As conversations grow, responses degrade. The solution isn't just 'start new sessions' — it's strategic context engineering. This section covers techniques from TOON format for token efficiency to session management strategies.">
+  <div class="slide-content">
+    <div class="phase-tag purple">Phase 5 — Context Management</div>
+    <h2>Why Context Management Matters</h2>
+    <div class="cols cols-2" style="margin-bottom:18px;">
+      <div class="card red">
+        <h3 class="red">The Problem</h3>
+        <ul class="bullet" style="font-size:0.9rem; margin-top:8px;">
+          <li>AI responses degrade as conversation fills with irrelevant context</li>
+          <li>Large codebases exceed token limits</li>
+          <li>"Context pollution" from unrelated questions</li>
+          <li>Session timeouts lose important state</li>
+          <li>Expensive token usage for verbose data</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3 class="green">The Solutions</h3>
+        <ul class="check" style="font-size:0.9rem; margin-top:8px;">
+          <li>Strategic session management</li>
+          <li>Token-efficient data formats (TOON)</li>
+          <li>Semantic compression techniques</li>
+          <li>Subagents for isolated research</li>
+          <li><code class="inline">/compact</code> command for context cleanup</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout amber">
+      <p>📊 <strong>Key insight:</strong> Token efficiency isn't just about cost — it's about <em>quality</em>. More relevant context in the same window = better responses.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 13 — TOON FORMAT
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-context overflow"
+     data-notes="TOON is Token-Oriented Object Notation — a format designed specifically for LLM input. It uses 40% fewer tokens than JSON while maintaining the same accuracy. The key insight is that LLMs don't need pretty formatting — they need structure. TOON gives structure without the verbosity.">
+  <div class="slide-content">
+    <div class="phase-tag purple">Phase 5 — TOON Format</div>
+    <h2>Token-Oriented Object Notation (TOON)</h2>
+    <p style="margin-bottom:16px;">A compact format for LLM input that uses <strong>~40% fewer tokens</strong> than JSON while achieving equal or better accuracy.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:16px;">
+      <div>
+        <h3 style="margin-bottom:10px;">JSON (70 tokens)</h3>
+        <pre><code>{
+  "context": {
+    "task": "Our favorite hikes together",
+    "location": "Boulder",
+    "season": "spring_2025"
+  },
+  "friends": ["ana", "luis", "sam"],
+  "hikes": [
+    {
+      "id": 1,
+      "name": "Blue Lake Trail",
+      "distanceKm": 7.5
+    }
+  ]
+}</code></pre>
+      </div>
+      <div>
+        <h3 style="margin-bottom:10px;">TOON (42 tokens) — <span style="color:var(--green);">40% smaller</span></h3>
+        <pre><code><span class="k">context:</span>
+  task: Our favorite hikes together
+  location: Boulder
+  season: spring_2025
+<span class="k">friends[3]:</span> ana,luis,sam
+<span class="k">hikes[1]{id,name,distanceKm}:</span>
+  1,Blue Lake Trail,7.5</code></pre>
+        <p style="font-size:0.85rem; margin-top:10px;">Explicit <code class="inline">[N]</code> lengths and <code class="inline">{fields}</code> headers give models clear schema.</p>
+      </div>
+    </div>
+
+    <div class="cols cols-3">
+      <div class="card green">
+        <h3 class="green">76.4% Accuracy</h3>
+        <p style="font-size:0.85rem;">vs JSON's 75.0% on retrieval benchmarks across 4 models</p>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">39.9% Fewer Tokens</h3>
+        <p style="font-size:0.85rem;">More context in same window = better reasoning</p>
+      </div>
+      <div class="card">
+        <h3>Multi-Language SDKs</h3>
+        <p style="font-size:0.85rem;">TypeScript, Python, Go, Rust, .NET</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 15 — SESSION MANAGEMENT
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-context"
+     data-notes="Session management is the practical side of context engineering. The key rules: start fresh for unrelated tasks, use /compact to clean up, use subagents for research that shouldn't clutter your main context. Run parallel sessions for independent work.">
+  <div class="slide-content">
+    <div class="phase-tag purple">Phase 5 — Session Strategy</div>
+    <h2>Session Management Best Practices</h2>
+    
+    <div class="cols cols-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>🆕 Start Fresh for Unrelated Tasks</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Don't pile unrelated questions into one conversation. Context pollution reduces quality. New topic = new session.</p>
+      </div>
+      <div class="card">
+        <h3>🧹 Use /compact to Clean Up</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">The <code class="inline">/compact</code> command selectively compresses context, retaining only relevant information. Provide instructions on what to keep.</p>
+      </div>
+      <div class="card">
+        <h3>🔍 Use Subagents for Research</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Hint AI to explore in isolation using subagents. Findings don't clutter main context. Perfect for investigation tasks.</p>
+      </div>
+      <div class="card">
+        <h3>⚡ Run Parallel Sessions</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Multiple independent tasks? Run separate sessions across local, background, and cloud. Switch via sessions list.</p>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <p>✅ <strong>The golden rule:</strong> One conversation = one coherent task. When you switch topics, switch sessions.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 16 — PROVIDING CONTEXT
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="How you provide context dramatically affects response quality. Use hashtag references for specific files, #fetch for web content, attach screenshots for visual content. The AI automatically searches your codebase, but you can guide it with explicit references when the prompt is ambiguous.">
+  <div class="slide-content">
+    <div class="phase-tag">Phase 5 — Providing Context</div>
+    <h2>Providing the Right Context</h2>
+    <p style="margin-bottom:18px;">The AI responds more accurately when it has <strong>relevant, focused context</strong>.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>📁 Reference Specific Files</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Use <code class="inline">#&lt;file&gt;</code>, <code class="inline">#&lt;folder&gt;</code>, or <code class="inline">#&lt;symbol&gt;</code> to point AI at exactly what matters.</p>
+        <pre style="margin-top:8px;"><code>"Looking at <span class="t">#src/auth/AuthService.ts</span>,
+add refresh token support"</code></pre>
+      </div>
+      <div class="card">
+        <h3>🌐 Fetch Web Content</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Use <code class="inline">#fetch</code> to pull information from web pages or GitHub repos for up-to-date context.</p>
+        <pre style="margin-top:8px;"><code>"<span class="t">#fetch</span> the React Query v5 migration guide
+and update our hooks"</code></pre>
+      </div>
+      <div class="card">
+        <h3>📷 Add Visual Context</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Attach screenshots, images, or use the integrated browser to let AI analyze visual content.</p>
+      </div>
+      <div class="card">
+        <h3>🔧 VS Code Environment</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Reference terminal output, test failures, or source control changes to give AI current state context.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     E-COMMERCE AGENTIC WORKFLOW - DEEP DIVE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-lab"
+     data-notes="Now let's apply everything we've learned to a real-world use case. We're building an e-commerce platform for lighting solutions — think smart bulbs, fixtures, and IoT lighting controls. This demonstrates the full PDLC (Product Development Life Cycle) powered by agentic workflows, from project setup to production deployment.">
+  <div class="slide-content">
+    <div class="phase-tag green">Use Case — Live Demo</div>
+    <h2>E-Commerce App: Lighting Solutions</h2>
+    <p style="margin-bottom:18px;">End-to-end agentic workflow demonstration — from project scaffolding to production deployment.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:18px;">
+      <div class="card blue">
+        <h3 class="blue">💡 The Project</h3>
+        <p style="font-size:0.88rem; margin-top:8px;"><strong>LuminaShop</strong> — An e-commerce platform for smart lighting products. Features product catalog, shopping cart, checkout, and IoT device integration.</p>
+        <div style="margin-top:12px;">
+          <span class="tag">Angular 19</span>
+          <span class="tag">.NET 9 + ASP.NET Core</span>
+          <span class="tag">xUnit + Playwright</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎯 What We'll Demonstrate</h3>
+        <ul class="check" style="font-size:0.85rem; margin-top:8px;">
+          <li>DevOps agent creates repo scaffolding</li>
+          <li>Agent generates initial code &amp; CI/CD pipelines</li>
+          <li>Jira story → implemented feature flow</li>
+          <li>Automated PR creation &amp; review</li>
+          <li>Merge triggers deployment pipeline</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="flow" style="justify-content:center;">
+      <div class="flow-box blue">Jira Story</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Agent Implements</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Creates PR</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Review &amp; Merge</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">Pipeline Deploys</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 20 — STEP 1: DEVOPS AGENT SCAFFOLDING
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-lab overflow"
+     data-notes="Step 1: The DevOps agent creates the entire project structure on Bitbucket. It scaffolds three repositories: UI for the React frontend, Backend for the Node.js API, and Automation for Playwright tests. Each repo gets proper structure, README, and initial configuration. This replaces hours of manual setup.">
+  <div class="slide-content">
+    <div class="phase-tag green">Use Case — Step 1</div>
+    <h2>DevOps Agent: Project Scaffolding</h2>
+    <p style="margin-bottom:16px;">The DevOps agent creates repositories, folder structures, and initial configurations on Bitbucket.</p>
+    
+    <div class="cols cols-3" style="margin-bottom:16px;">
+      <div class="card blue">
+        <h3 class="blue">📱 lumina-ui</h3>
+        <pre style="font-size:0.75rem; margin-top:8px;"><code>lumina-ui/
+├── src/app/
+│   ├── components/
+│   ├── pages/
+│   ├── services/
+│   └── shared/
+├── src/assets/
+├── angular.json
+├── package.json
+└── tsconfig.json</code></pre>
+        <div style="font-size:0.78rem; color:var(--blue); margin-top:8px;">Angular 19 + TypeScript + Standalone</div>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">⚙️ lumina-backend</h3>
+        <pre style="font-size:0.75rem; margin-top:8px;"><code>lumina-backend/
+├── src/
+│   ├── Controllers/
+│   ├── Services/
+│   ├── Repositories/
+│   └── Models/
+├── tests/
+├── LuminaBackend.csproj
+└── Dockerfile</code></pre>
+        <div style="font-size:0.78rem; color:var(--blue); margin-top:8px;">.NET 9 + ASP.NET Core + Excel/CSV</div>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">🧪 lumina-automation</h3>
+        <pre style="font-size:0.75rem; margin-top:8px;"><code>lumina-automation/
+├── tests/
+│   ├── E2E/
+│   ├── Api/
+│   └── Fixtures/
+├── LuminaAutomation.csproj
+└── README.md</code></pre>
+        <div style="font-size:0.78rem; color:var(--blue); margin-top:8px;">xUnit + Playwright + RestSharp</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h3>🤖 Agent Prompt</h3>
+      <pre style="margin-top:8px;"><code><span class="c">// Using DevOps Agent for Bitbucket</span>
+"<span class="t">@devops</span> Create a new e-commerce project called LuminaShop on Bitbucket.
+Set up three repositories:
+1. <span class="s">lumina-ui</span> — Angular 19 + TypeScript standalone frontend
+2. <span class="s">lumina-backend</span> — .NET 9 + ASP.NET Core API with Excel/CSV data
+3. <span class="s">lumina-automation</span> — xUnit + Playwright test suite
+
+Include standard folder structures, README files, and .gitignore for each."</code></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 21 — STEP 2: CODE CHECK-IN & CI/CD PIPELINES
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-lab overflow"
+     data-notes="Step 2: The agent generates initial code and creates CI/CD pipelines. It commits the scaffolded code to each repo and sets up Bitbucket Pipelines for automated builds, tests, and deployments. The pipelines include stages for linting, unit tests, build, and deployment to staging/production environments.">
+  <div class="slide-content">
+    <div class="phase-tag green">Use Case — Step 2</div>
+    <h2>Agent: Code Check-in &amp; CI/CD Setup</h2>
+    <p style="margin-bottom:16px;">The agent commits initial code and creates Bitbucket Pipelines for automated deployment.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>📝 Initial Code Commits</h3>
+        <ul class="check" style="font-size:0.85rem; margin-top:8px;">
+          <li><strong>UI:</strong> Base Angular app with routing, auth guard, HTTP interceptor</li>
+          <li><strong>Backend:</strong> ASP.NET Core app, health endpoints, CSV/Excel data repositories</li>
+          <li><strong>Automation:</strong> Base test setup, page objects, test fixtures</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🔄 Pipeline Stages</h3>
+        <div class="flow" style="flex-wrap:nowrap; margin-top:10px;">
+          <div class="flow-box" style="padding:6px 10px; font-size:0.8rem;">Lint</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" style="padding:6px 10px; font-size:0.8rem;">Test</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" style="padding:6px 10px; font-size:0.8rem;">Build</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box amber" style="padding:6px 10px; font-size:0.8rem;">Staging</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box green" style="padding:6px 10px; font-size:0.8rem;">Prod</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <h3 class="blue">bitbucket-pipelines.yml (Generated)</h3>
+      <pre style="margin-top:8px; font-size:0.78rem;"><code><span class="k">image:</span> mcr.microsoft.com/dotnet/sdk:9.0
+
+<span class="k">pipelines:</span>
+  <span class="k">default:</span>
+    - <span class="k">step:</span>
+        <span class="k">name:</span> <span class="s">Build &amp; Test</span>
+        <span class="k">caches:</span> [dotnetcore]
+        <span class="k">script:</span>
+          - dotnet restore
+          - dotnet build --no-restore
+          - dotnet test --no-build
+    - <span class="k">step:</span>
+        <span class="k">name:</span> <span class="s">Package &amp; Deploy Staging</span>
+        <span class="k">deployment:</span> staging
+        <span class="k">script:</span>
+          - dotnet publish -c Release -o publish
+          - <span class="c"># Deploy to staging environment</span>
+  <span class="k">branches:</span>
+    <span class="k">main:</span>
+      - <span class="k">step:</span>
+          <span class="k">name:</span> <span class="s">Deploy Production</span>
+          <span class="k">deployment:</span> production
+          <span class="k">trigger:</span> manual</code></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 21 — STEP 3: JIRA STORY → PDLC IMPLEMENTATION
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-lab overflow"
+     data-notes="Step 3: This is where agentic workflows really shine. A developer picks up a Jira story. The agent reads the story requirements, creates a feature branch, implements the code across UI and backend, writes tests, and keeps the Jira story updated with progress. This is the full PDLC flow — Plan, Design, Code, Test — automated.">
+  <div class="slide-content">
+    <div class="phase-tag green">Use Case — Step 3</div>
+    <h2>Agentic Flow: Jira Story → Implementation</h2>
+    <p style="margin-bottom:16px;">The agent reads a Jira story, implements the feature, writes tests, and updates the story status.</p>
+    
+    <div class="card amber" style="margin-bottom:16px;">
+      <h3 class="amber">📋 LUMINA-42: Add Product Search with Filters</h3>
+      <p style="font-size:0.88rem; margin-top:8px;"><strong>As a</strong> customer, <strong>I want to</strong> search products by name and filter by category, price range, and brightness, <strong>so that</strong> I can quickly find the lighting solution I need.</p>
+      <div style="margin-top:10px;">
+        <span class="badge blue">Frontend</span>
+        <span class="badge blue">Backend</span>
+        <span class="badge purple">3 Story Points</span>
+      </div>
+    </div>
+
+    <div class="cols cols-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>🤖 Agent Workflow</h3>
+        <pre style="margin-top:8px; font-size:0.8rem;"><code><span class="c">// Agent prompt for Jira integration</span>
+"<span class="t">@agent</span> Work on Jira story <span class="s">LUMINA-42</span>.
+1. Create feature branch <span class="s">feature/LUMINA-42-search</span>
+2. Implement search API endpoint
+3. Add search UI with filter components  
+4. Write unit &amp; integration tests
+5. Update Jira status as you progress"</code></pre>
+      </div>
+      <div class="card">
+        <h3>📊 PDLC Progress</h3>
+        <div class="flow" style="flex-direction:column; align-items:stretch; gap:8px; margin-top:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge green" style="min-width:80px;">✓ Plan</span>
+            <span style="font-size:0.85rem;">Requirements analyzed</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge green" style="min-width:80px;">✓ Design</span>
+            <span style="font-size:0.85rem;">API &amp; component structure defined</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge amber" style="min-width:80px;">⏳ Code</span>
+            <span style="font-size:0.85rem;">Implementing search service...</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge" style="min-width:80px; background:var(--bg-tinted); border:1px solid var(--border);">○ Test</span>
+            <span style="font-size:0.85rem;">Pending implementation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <p>✅ <strong>Agent output:</strong> "Created feature branch. Implemented <code class="inline">ProductSearchService</code> with Elasticsearch integration. Added <code class="inline">ProductSearchComponent</code> with filters. Tests passing (12/12). Jira status updated to 'In Review'."</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 22 — STEP 4 & 5: PR CREATION & MERGE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-lab overflow"
+     data-notes="Steps 4 and 5: After implementation, the agent creates a pull request with a detailed description, links to the Jira story, and requests reviewers. Once approved, it merges the PR. The PR description includes what changed, how to test, and any deployment notes. This standardizes PR quality across the team.">
+  <div class="slide-content">
+    <div class="phase-tag green">Use Case — Steps 4 &amp; 5</div>
+    <h2>Agentic Flow: PR Creation &amp; Merge</h2>
+    <p style="margin-bottom:16px;">The agent creates a pull request, adds reviewers, and merges after approval.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:16px;">
+      <div class="card blue">
+        <h3 class="blue">📬 Pull Request Created</h3>
+        <div style="background:var(--bg-tinted); border-radius:6px; padding:12px; margin-top:10px; font-size:0.85rem;">
+          <div style="font-weight:600; margin-bottom:8px;">LUMINA-42: Add Product Search with Filters</div>
+          <div style="color:var(--text-muted); margin-bottom:8px;">
+            <code class="inline">feature/LUMINA-42-search</code> → <code class="inline">develop</code>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:8px; margin-top:8px;">
+            <strong>Changes:</strong>
+            <ul class="bullet" style="font-size:0.82rem; margin-top:4px;">
+              <li>Added <code class="inline">ProductSearchService</code> with Elasticsearch</li>
+              <li>Created <code class="inline">ProductSearchComponent</code> (Angular)</li>
+              <li>Added filter controls (category, price, brightness)</li>
+              <li>12 xUnit tests, 4 integration tests</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔄 Merge Workflow</h3>
+        <div class="flow" style="flex-direction:column; align-items:stretch; gap:10px; margin-top:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge green">✓</span>
+            <span style="font-size:0.85rem;">PR created with Jira link</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge green">✓</span>
+            <span style="font-size:0.85rem;">Reviewers assigned (@tech-lead, @qa)</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge green">✓</span>
+            <span style="font-size:0.85rem;">Pipeline passed (lint, test, build)</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge green">✓</span>
+            <span style="font-size:0.85rem;">2 approvals received</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge blue">→</span>
+            <span style="font-size:0.85rem;"><strong>Merge to develop</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🤖 Agent Commands</h3>
+      <pre style="margin-top:8px; font-size:0.82rem;"><code><span class="c">// Create PR</span>
+"<span class="t">@agent</span> Create a pull request for <span class="s">feature/LUMINA-42-search</span>.
+Include Jira link, list all changes, add @john and @sarah as reviewers."
+
+<span class="c">// After approval</span>
+"<span class="t">@agent</span> Merge PR #127 to develop using squash merge. 
+Delete the feature branch after merge."</code></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 23 — STEP 6: MERGE TRIGGERS PIPELINE
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-lab"
+     data-notes="Step 6: The merge triggers the CI/CD pipeline automatically. The pipeline runs all tests, builds the application, and deploys to staging. For production, it waits for manual approval. The Jira story is automatically moved to Done when deployment succeeds. This closes the loop from story to production.">
+  <div class="slide-content">
+    <div class="phase-tag green">Use Case — Step 6</div>
+    <h2>Merge Triggers Deployment Pipeline</h2>
+    <p style="margin-bottom:18px;">Merging to <code class="inline">develop</code> automatically triggers the CI/CD pipeline.</p>
+    
+    <div class="flow" style="justify-content:center; margin-bottom:20px;">
+      <div class="flow-box blue">PR Merged</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Pipeline Triggered</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Tests Pass</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box amber">Deploy Staging</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">Deploy Prod</div>
+    </div>
+
+    <div class="cols cols-3" style="margin-bottom:16px;">
+      <div class="card green">
+        <h3 class="green">✅ Pipeline Results</h3>
+        <ul class="check" style="font-size:0.85rem; margin-top:8px;">
+          <li>Lint: 0 errors</li>
+          <li>Unit tests: 47/47 passed</li>
+          <li>Integration: 12/12 passed</li>
+          <li>Build: Success (2m 34s)</li>
+          <li>Staging: Deployed</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📋 Jira Auto-Update</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Story <strong>LUMINA-42</strong> automatically transitions:</p>
+        <div class="flow" style="margin-top:10px; justify-content:flex-start;">
+          <span class="badge amber">In Review</span>
+          <span class="flow-arrow">→</span>
+          <span class="badge green">Done</span>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-dim); margin-top:8px;">Triggered by webhook on deployment success</p>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">🚀 Production</h3>
+        <p style="font-size:0.88rem; margin-top:8px;">Production deployment requires manual approval:</p>
+        <pre style="margin-top:8px; font-size:0.78rem;"><code><span class="c"># Bitbucket Pipeline</span>
+<span class="k">trigger:</span> manual
+<span class="k">deployment:</span> production</code></pre>
+      </div>
+    </div>
+
+    <div class="checkpoint">
+      <strong>🎉 Feature Complete!</strong>
+      <p>From Jira story to production in one agentic workflow. The entire PDLC automated.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ENHANCED: LUMINASHOP SKILLS IN ACTION
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-lab overflow"
+     data-notes="Here's how LuminaShop uses custom skills to accelerate development. The product-catalog skill knows your product schema, pricing rules, and CSV format. The test-generator skill creates test cases from acceptance criteria. Skills encapsulate domain knowledge that would otherwise require repeated prompting.">
+  <div class="slide-content">
+    <div class="phase-tag green">E-Commerce Setup — Skills</div>
+    <h2>LuminaShop Skills in Action</h2>
+    <p style="margin-bottom:14px;">Domain-specific skills that accelerate development with <strong>bundled context and templates</strong>.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>📦 product-catalog Skill</h3>
+        <pre style="font-size:0.72rem; margin-top:8px;"><code><span class="c">// .github/skills/product-catalog/SKILL.md</span>
+---
+<span class="k">name</span>: product-catalog
+<span class="k">description</span>: Generate product entries for LuminaShop
+---
+
+<span class="c"># Product Catalog Skill</span>
+
+Generate catalog entries matching our schema.
+
+<span class="c">## Bundled Assets</span>
+- <span class="s">schema.json</span>: Product data structure
+- <span class="s">categories.csv</span>: Valid categories
+- <span class="s">pricing-rules.md</span>: Margin calculations
+
+<span class="c">## Example Usage</span>
+<span class="t">/product-catalog</span> create entry:
+  - Name: Smart LED Bulb A60
+  - Category: Smart Lighting
+  - Price: $24.99</code></pre>
+        <div style="font-size:0.78rem; color:var(--blue); margin-top:8px;">Knows CSV format, SKU patterns, pricing tiers</div>
+      </div>
+      <div class="card">
+        <h3>🧪 test-generator Skill</h3>
+        <pre style="font-size:0.72rem; margin-top:8px;"><code><span class="c">// .github/skills/test-generator/SKILL.md</span>
+---
+<span class="k">name</span>: test-generator
+<span class="k">description</span>: Generate tests from Jira stories
+---
+
+<span class="c"># Test Generator Skill</span>
+
+Create xUnit tests from acceptance criteria.
+
+<span class="c">## Bundled Assets</span>
+- <span class="s">test-template.cs</span>: Base test structure
+- <span class="s">fixtures/</span>: Common test data
+- <span class="s">assertions.md</span>: Standard assertions
+
+<span class="c">## Example Usage</span>
+<span class="t">/test-generator</span> from LUMINA-42:
+  - Unit tests for CartService
+  - E2E tests for checkout flow
+  - API tests for cart endpoints</code></pre>
+        <div style="font-size:0.78rem; color:var(--blue); margin-top:8px;">Follows team testing conventions automatically</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h3>🎯 Skill Invocation Examples</h3>
+      <pre style="margin-top:10px; font-size:0.78rem;"><code><span class="c">// In Copilot Chat, skills appear as slash commands</span>
+<span class="t">/product-catalog</span> generate 5 smart bulb variants with E26 base, 800-1600 lumens
+<span class="t">/test-generator</span> create E2E test for "add to cart" button on product page
+<span class="t">/api-docs</span> document the CartController endpoints with OpenAPI examples</code></pre>
+    </div>
+
+    <div class="callout">
+      <p>💡 <strong>Team benefit:</strong> Skills ensure everyone follows the same patterns. New developers invoke <code class="inline">/product-catalog</code> and get correctly formatted entries without memorizing the schema.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ENHANCED: LUMINASHOP HOOKS IN ACTION
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-lab"
+     data-notes="Hooks automate the integration between your development workflow and external systems. LuminaShop uses hooks to sync with Jira, trigger deployments, and ensure quality gates are met before merging.">
+  <div class="slide-content">
+    <div class="phase-tag green">E-Commerce Setup — Hooks</div>
+    <h2>LuminaShop Hooks in Action</h2>
+    <p style="margin-bottom:14px;">Automate quality gates and external integrations with <strong>workflow hooks</strong>.</p>
+    
+    <div class="cols cols-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>🔒 Pre-Merge Quality Hook</h3>
+        <pre style="font-size:0.72rem; margin-top:8px;"><code><span class="c">// .github/hooks/pre-merge.md</span>
+---
+<span class="k">trigger</span>: pull_request.ready_for_review
+<span class="k">agent</span>: quality-checker
+---
+
+<span class="c"># Pre-Merge Quality Gate</span>
+
+Before allowing merge, verify:
+
+1. <span class="t">Tests pass</span> — Run `dotnet test`
+2. <span class="t">Coverage ≥80%</span> — Check Coverlet output
+3. <span class="t">No TODOs</span> — Scan for TODO comments
+4. <span class="t">Docs updated</span> — API changes documented
+5. <span class="t">Jira linked</span> — PR title has ticket ID
+
+<span class="c">## On Failure</span>
+- Add PR comment with failures
+- Request changes from author</code></pre>
+      </div>
+      <div class="card">
+        <h3>📢 Post-Deploy Hook</h3>
+        <pre style="font-size:0.72rem; margin-top:8px;"><code><span class="c">// .github/hooks/post-deploy.md</span>
+---
+<span class="k">trigger</span>: deployment.completed
+<span class="k">environment</span>: staging
+---
+
+<span class="c"># Post-Deploy Actions</span>
+
+After successful staging deploy:
+
+1. <span class="t">Update Jira</span>
+   - Move ticket to "In Staging"
+   - Add deploy timestamp comment
+
+2. <span class="t">Notify Team</span>
+   - Post to #lumina-releases
+   - Include: version, changes, link
+
+3. <span class="t">Run Smoke Tests</span>
+   - Invoke /test-generator smoke
+   - Report results to Slack</code></pre>
+      </div>
+    </div>
+
+    <div class="flow" style="justify-content:center;">
+      <div class="flow-box">PR Ready</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box amber">Pre-Merge Hook</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Merge</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box">Deploy</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box green">Post-Deploy Hook</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 37 — ANTI-PATTERNS & TROUBLESHOOTING
+═══════════════════════════════════════════════════════════ -->
+<div class="slide slide-security overflow"
+     data-notes="Let's talk about what NOT to do. These are common mistakes that hurt productivity and lead to frustration. Avoid these anti-patterns, and use the troubleshooting tips when things go wrong.">
+  <div class="slide-content">
+    <div class="phase-tag red">Phase 7 — What to Avoid</div>
+    <h2>Anti-Patterns &amp; Troubleshooting</h2>
+    
+    <div class="cols cols-2" style="margin-bottom:16px;">
+      <div class="card red">
+        <h3 class="red">❌ Anti-Patterns</h3>
+        <ul class="arrow" style="font-size:0.85rem; margin-top:10px;">
+          <li><strong>Kitchen-sink prompts</strong> — Asking for too much at once leads to hallucinations</li>
+          <li><strong>Ignoring context limits</strong> — Overloading sessions causes quality degradation</li>
+          <li><strong>Copy-paste without review</strong> — AI output needs human verification</li>
+          <li><strong>Vague "fix it" prompts</strong> — Be specific about what's broken and how to fix it</li>
+          <li><strong>Not using checkpoints</strong> — Hard to recover from agent mistakes</li>
+          <li><strong>Sharing secrets in prompts</strong> — Credentials can leak to logs</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3 class="green">🔧 Quick Fixes</h3>
+        <ul class="check" style="font-size:0.85rem; margin-top:10px;">
+          <li><strong>AI seems confused?</strong> Start a fresh session with `/clear`</li>
+          <li><strong>Wrong language/framework?</strong> Add explicit tech stack to prompt</li>
+          <li><strong>Agent loops forever?</strong> Cancel and break into smaller tasks</li>
+          <li><strong>Suggestions irrelevant?</strong> Add more context with `#file` references</li>
+          <li><strong>Agent makes breaking changes?</strong> Roll back to checkpoint, refine prompt</li>
+          <li><strong>Slow responses?</strong> Reduce enabled tools in settings</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <p>⚡ <strong>Pro tip:</strong> When something goes wrong, ask Copilot: "Analyze what went wrong with the last change and suggest how to fix it." Self-reflection often helps.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 43 — KEY TAKEAWAYS
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="Let's recap the key takeaways. These are the practices that will make the biggest difference in your daily work with Copilot. Be specific in prompts, configure your project, use the right tool for the task, manage context strategically, and always verify output.">
+  <div class="slide-content">
+    <div class="phase-tag green">Recap</div>
+    <h2>Key Takeaways</h2>
+    
+    <div class="pillar">
+      <div class="pillar-num">1</div>
+      <div class="pillar-body">
+        <h3>Be Specific in Prompts</h3>
+        <p>State language, frameworks, inputs, outputs, constraints. Include test cases for verification. Vague prompts get vague answers.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">2</div>
+      <div class="pillar-body">
+        <h3>Configure Your Project</h3>
+        <p>Use <code class="inline">copilot-instructions.md</code> for standards, create custom agents for workflows, define skills for specialized tasks.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">3</div>
+      <div class="pillar-body">
+        <h3>Pick the Right Tool</h3>
+        <p>Inline for flow, chat for exploration, agents for multi-file changes. Plan first for complex work.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">4</div>
+      <div class="pillar-body">
+        <h3>Manage Context Strategically</h3>
+        <p>Fresh sessions for new topics, <code class="inline">/compact</code> to clean up, subagents for research, token-efficient formats for data.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">5</div>
+      <div class="pillar-body">
+        <h3>Always Verify Output</h3>
+        <p>Review before accepting, run tests, use checkpoints, check for security issues. AI is a starting point, not the final word.</p>
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-num">6</div>
+      <div class="pillar-body">
+        <h3>Automate the Full PDLC</h3>
+        <p>Use agentic workflows for story implementation, PR creation, testing, and deployment triggers.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE — RESOURCES & NEXT STEPS
+═══════════════════════════════════════════════════════════ -->
+<div class="slide"
+     data-notes="Here are your next steps and key resources to continue the AI-assisted development journey after today's workshop.">
+  <div class="slide-content">
+    <div class="phase-tag green">Wrap-up</div>
+    <h2>Resources &amp; Next Steps</h2>
+    <div class="cols cols-2" style="margin-bottom:18px;">
+      <div class="card">
+        <h3>&#128640; Your Next Steps</h3>
+        <ul class="check" style="font-size:0.88rem; margin-top:10px;">
+          <li><strong>Today:</strong> Try one new technique from the workshop</li>
+          <li><strong>This week:</strong> Set up <code class="inline">copilot-instructions.md</code> in your project</li>
+          <li><strong>This month:</strong> Create a custom agent for your team&#39;s workflow</li>
+          <li><strong>Ongoing:</strong> Implement features end-to-end using agentic mode</li>
+        </ul>
+      </div>
+      <div class="card blue">
+        <h3 class="blue">&#128218; Key Resources</h3>
+        <ul class="arrow" style="font-size:0.82rem; margin-top:8px;">
+          <li><strong>VS Code Copilot Docs</strong><br><code class="inline" style="font-size:0.75rem;">code.visualstudio.com/docs/copilot</code></li>
+          <li><strong>Agent Mode &amp; Custom Agents</strong><br><code class="inline" style="font-size:0.75rem;">code.visualstudio.com/docs/copilot/agents</code></li>
+          <li><strong>Awesome Copilot</strong><br><code class="inline" style="font-size:0.75rem;">github.com/github/awesome-copilot</code></li>
+          <li><strong>TOON Format</strong><br><code class="inline" style="font-size:0.75rem;">github.com/toon-format/toon</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="checkpoint">
+      <strong>&#127881; Workshop Complete!</strong>
+      <p>Thank you for attending. Questions? Open the floor for Q&amp;A.</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<button class="nav-btn" id="btn-prev">‹</button>
+<button class="nav-btn" id="btn-next">›</button>
+<div id="progress-bar"></div>
+<div id="counter"></div>
+<div id="hint">← / → navigate · N notes · D dark · T timer · ? help</div>
+<div id="notes"></div>
+<div id="footer">
+  <span id="section-name"></span>
+  <span id="presenter-info">GitHub Copilot Masterclass · May 2026</span>
+</div>
+
+<script>
+(function(){
+  const deck = document.getElementById('deck');
+  const slides = deck.querySelectorAll('.slide');
+  const total = slides.length;
+  let cur = 0;
+  const bar = document.getElementById('progress-bar');
+  const counter = document.getElementById('counter');
+  const notesEl = document.getElementById('notes');
+  const timerEl = document.getElementById('timer');
+  const sectionMenu = document.getElementById('section-menu');
+  const shortcutsModal = document.getElementById('shortcuts-modal');
+  const sectionNameEl = document.getElementById('section-name');
+  
+  // Section definitions for navigation
+  const sections = [
+    { start: 0, name: 'Introduction' },
+    { start: 4, name: 'Fundamentals' },
+    { start: 9, name: 'Project Config' },
+    { start: 12, name: 'Agentic Workflows' },
+    { start: 16, name: 'Context Management' },
+    { start: 20, name: 'E-Commerce Demo' },
+    { start: 28, name: 'Best Practices' },
+    { start: 29, name: 'Wrap-up' }
+  ];
+  
+  // Timer state
+  let timerInterval = null;
+  let timerSeconds = 0;
+  let timerRunning = false;
+  let timerMode = 'stopwatch'; // 'stopwatch' or 'countdown'
+  let countdownFrom = 300; // 5 minutes default
+  
+  function formatTime(seconds) {
+    const mins = Math.floor(Math.abs(seconds) / 60);
+    const secs = Math.abs(seconds) % 60;
+    return (seconds < 0 ? '-' : '') + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  }
+  
+  function updateTimer() {
+    if (timerMode === 'stopwatch') {
+      timerSeconds++;
+    } else {
+      timerSeconds--;
+    }
+    timerEl.textContent = formatTime(timerSeconds);
+    
+    // Warning states
+    if (timerMode === 'countdown') {
+      if (timerSeconds <= 0) {
+        timerEl.classList.add('critical');
+        timerEl.classList.remove('warning');
+      } else if (timerSeconds <= 60) {
+        timerEl.classList.add('warning');
+        timerEl.classList.remove('critical');
+      } else {
+        timerEl.classList.remove('warning', 'critical');
+      }
+    }
+    
+    // Update break slide timer if visible
+    const breakTimer = document.getElementById('break-timer');
+    if (breakTimer && timerMode === 'countdown') {
+      breakTimer.textContent = formatTime(timerSeconds);
+    }
+  }
+  
+  function toggleTimer() {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerEl.classList.remove('running');
+    } else {
+      timerInterval = setInterval(updateTimer, 1000);
+      timerRunning = true;
+      timerEl.classList.add('running');
+    }
+  }
+  
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    timerSeconds = timerMode === 'countdown' ? countdownFrom : 0;
+    timerEl.textContent = formatTime(timerSeconds);
+    timerEl.classList.remove('running', 'warning', 'critical');
+  }
+  
+  function getCurrentSection(slideIndex) {
+    for (let i = sections.length - 1; i >= 0; i--) {
+      if (slideIndex >= sections[i].start) {
+        return sections[i].name;
+      }
+    }
+    return sections[0].name;
+  }
+  
+  function updateSectionDots() {
+    const dots = sectionMenu.querySelectorAll('.section-dot');
+    dots.forEach(dot => {
+      const slideNum = parseInt(dot.dataset.slide);
+      dot.classList.toggle('active', cur >= slideNum);
+    });
+  }
+
+  function go(i){
+    if(i<0||i>=total) return;
+    slides[cur].classList.remove('active','visible');
+    cur = i;
+    slides[cur].classList.add('active');
+    requestAnimationFrame(()=> slides[cur].classList.add('visible'));
+    bar.style.width = (total > 1 ? cur/(total-1)*100 : 100)+'%';
+    counter.textContent = (cur+1)+' / '+total;
+    const n = slides[cur].dataset.notes;
+    notesEl.innerHTML = n ? '<h4>Speaker Notes</h4><p>'+n+'</p>' : '';
+    sectionNameEl.textContent = getCurrentSection(cur);
+    updateSectionDots();
+    
+    // Auto-switch timer mode for break slide
+    const isBreakSlide = slides[cur].classList.contains('slide-break');
+    if (isBreakSlide && timerMode !== 'countdown') {
+      timerMode = 'countdown';
+      timerSeconds = countdownFrom;
+      timerEl.textContent = formatTime(timerSeconds);
+    } else if (!isBreakSlide && timerMode === 'countdown') {
+      timerMode = 'stopwatch';
+      resetTimer();
+    }
+  }
+  
+  function next(){ go(cur+1); }
+  function prev(){ go(cur-1); }
+  
+  function goToSlide() {
+    const num = prompt('Go to slide (1-' + total + '):');
+    if (num) {
+      const n = parseInt(num);
+      if (n >= 1 && n <= total) go(n - 1);
+    }
+  }
+  
+  function toggleDarkMode() {
+    document.documentElement.classList.toggle('dark-mode');
+  }
+  
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }
+  
+  function toggleShortcuts() {
+    shortcutsModal.classList.toggle('visible');
+  }
+
+  // Button handlers
+  document.getElementById('btn-next').onclick = next;
+  document.getElementById('btn-prev').onclick = prev;
+  
+  // Section menu handlers
+  sectionMenu.querySelectorAll('.section-dot').forEach(dot => {
+    dot.onclick = () => go(parseInt(dot.dataset.slide));
+  });
+  
+  // Shortcuts modal close
+  shortcutsModal.onclick = (e) => {
+    if (e.target === shortcutsModal) toggleShortcuts();
+  };
+  
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    // Don't capture if in modal with input
+    if (e.target.tagName === 'INPUT') return;
+    
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key.toLowerCase() === 'n') notesEl.classList.toggle('visible');
+    else if (e.key.toLowerCase() === 'd') toggleDarkMode();
+    else if (e.key.toLowerCase() === 't') toggleTimer();
+    else if (e.key.toLowerCase() === 'r') resetTimer();
+    else if (e.key.toLowerCase() === 'g') goToSlide();
+    else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    else if (e.key === '?' || (e.key === '/' && e.shiftKey)) toggleShortcuts();
+    else if (e.key === 'Escape') {
+      if (shortcutsModal.classList.contains('visible')) toggleShortcuts();
+      if (notesEl.classList.contains('visible')) notesEl.classList.remove('visible');
+    }
+  });
+  
+  // Timer click to toggle
+  timerEl.onclick = toggleTimer;
+
+  go(0);
+})();
+</script>
+
+</body>
+</html>

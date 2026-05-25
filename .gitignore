@@ -1,0 +1,110 @@
+# ============================================================
+# LuminaShop — Root .gitignore
+# Stack: .NET 10 (ASP.NET Core) + Angular 19 + xUnit/Playwright
+# ============================================================
+
+# Exclude .github folder (agents, copilot instructions — local only)
+.github/
+
+# ─── .NET / C# ───────────────────────────────────────────────
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+out/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# Rider
+.idea/
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage*/
+TestResults/
+
+# Publish output
+publish/
+**/publish/
+
+# dotnet tool manifest lock (local tools, keep tools.json)
+.config/dotnet-tools.json
+
+# User-specific files
+*.rsuser
+
+# ─── Node / Angular ──────────────────────────────────────────
+
+node_modules/
+npm-debug.log*
+yarn-error.log
+.pnp/
+.pnp.js
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+
+# Angular build output
+dist/
+tmp/
+out-tsc/
+bazel-out/
+
+# Angular cache
+.angular/cache/
+
+# ─── Playwright ──────────────────────────────────────────────
+
+test-results/
+playwright-report/
+playwright/.cache/
+
+# ─── VS Code ─────────────────────────────────────────────────
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+!.vscode/sdlc-config.json
+.history/
+
+# ─── OS ──────────────────────────────────────────────────────
+
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ─── Secrets / Environment ───────────────────────────────────
+
+*.env
+*.env.local
+*.env.*.local
+appsettings.*.local.json
+secrets.json
+
+# ─── Logs ────────────────────────────────────────────────────
+
+*.log
+logs/

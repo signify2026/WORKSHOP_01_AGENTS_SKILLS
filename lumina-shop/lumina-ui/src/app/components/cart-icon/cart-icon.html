@@ -1,0 +1,6 @@
+<a routerLink="/cart" class="cart-icon-link" aria-label="Shopping cart">
+  <span class="cart-icon">🛒</span>
+  @if (cartState.itemCount() > 0) {
+    <span class="cart-badge">{{ cartState.itemCount() }}</span>
+  }
+</a>
