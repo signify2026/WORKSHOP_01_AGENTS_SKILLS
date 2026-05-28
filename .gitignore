@@ -4,7 +4,7 @@
 # ============================================================
 
 # Exclude .github folder (agents, copilot instructions — local only)
-.github/
+#.github/
 
 # ─── .NET / C# ───────────────────────────────────────────────
 
